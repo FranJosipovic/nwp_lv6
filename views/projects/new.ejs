@@ -1,0 +1,44 @@
+<h1>Create New Project</h1>
+
+<form action="/projects" method="POST" class="project-form">
+  <div class="form-group">
+    <label for="title">Title:</label>
+    <input type="text" id="title" name="title" required />
+  </div>
+
+  <div class="form-group">
+    <label for="description">Description:</label>
+    <textarea id="description" name="description" rows="4" required></textarea>
+  </div>
+
+  <div class="form-group">
+    <label for="price">Price:</label>
+    <input type="number" id="price" name="price" step="0.01" required />
+  </div>
+
+  <div class="form-group">
+    <label for="start_date">Start Date:</label>
+    <input type="date" id="start_date" name="start_date" required />
+  </div>
+
+  <div class="form-group">
+    <label for="end_date">End Date:</label>
+    <input type="date" id="end_date" name="end_date" required />
+  </div>
+
+  <div class="form-group">
+    <label for="participants">Participants:</label>
+    <select id="participants" name="participants" multiple class="multi-select">
+      <% users.forEach(function(user) { %>
+      <option value="<%= user._id %>">
+        <%= user.name %> <%= user.surname %> (<%= user.mail %>)
+      </option>
+      <% }); %>
+    </select>
+    <small>Hold Ctrl/Cmd to select multiple participants</small>
+  </div>
+
+  <button type="submit" class="btn">Create Project</button>
+</form>
+
+<a href="/projects" class="btn btn-secondary">Back to Projects</a>
