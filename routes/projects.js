@@ -8,12 +8,39 @@ require("../models/CompletedJob");
 /* GET projects listing. */
 router.get("/", async function (req, res, next) {
   try {
-    const projects = await Project.find()
-      .populate("owner")
-      .populate("participants")
-      .populate("tasks")
-      .populate("completed_jobs");
-    res.render("projects/index", { title: "Projects", projects: projects });
+    const userId = req.session.userId;
+
+    let myProjects = [];
+    let participatingProjects = [];
+
+    if (userId) {
+      // Projects where current user is the owner (not finished)
+      myProjects = await Project.find({
+        owner: userId,
+        finished: { $ne: true },
+      })
+        .populate("owner")
+        .populate("participants")
+        .populate("tasks")
+        .populate("completed_jobs");
+
+      // Projects where current user is a participant but not owner (not finished)
+      participatingProjects = await Project.find({
+        participants: userId,
+        owner: { $ne: userId },
+        finished: { $ne: true },
+      })
+        .populate("owner")
+        .populate("participants")
+        .populate("tasks")
+        .populate("completed_jobs");
+    }
+
+    res.render("projects/index", {
+      title: "Projects",
+      myProjects: myProjects,
+      participatingProjects: participatingProjects,
+    });
   } catch (err) {
     next(err);
   }
@@ -24,6 +51,44 @@ router.get("/new", async function (req, res, next) {
   try {
     const users = await User.find({ _id: { $ne: req.session.userId } });
     res.render("projects/new", { title: "Create New Project", users: users });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/* GET archive page - finished projects */
+router.get("/archive", async function (req, res, next) {
+  try {
+    const userId = req.session.userId;
+
+    let myFinishedProjects = [];
+    let participatingFinishedProjects = [];
+
+    if (userId) {
+      // Finished projects where current user is the owner
+      myFinishedProjects = await Project.find({ owner: userId, finished: true })
+        .populate("owner")
+        .populate("participants")
+        .populate("tasks")
+        .populate("completed_jobs");
+
+      // Finished projects where current user is a participant but not owner
+      participatingFinishedProjects = await Project.find({
+        participants: userId,
+        owner: { $ne: userId },
+        finished: true,
+      })
+        .populate("owner")
+        .populate("participants")
+        .populate("tasks")
+        .populate("completed_jobs");
+    }
+
+    res.render("projects/archive", {
+      title: "Project Archive",
+      myFinishedProjects: myFinishedProjects,
+      participatingFinishedProjects: participatingFinishedProjects,
+    });
   } catch (err) {
     next(err);
   }
@@ -75,11 +140,17 @@ router.get("/:id", async function (req, res, next) {
       (u) => !project.participants.some((p) => p._id.equals(u._id))
     );
 
+    const isOwner = project.owner._id.equals(req.session.userId);
+    const isParticipant = project.participants.some((p) =>
+      p._id.equals(req.session.userId)
+    );
+
     res.render("projects/show", {
       title: project.title,
       project: project,
       availableUsers: availableUsers,
-      isOwner: project.owner._id.equals(req.session.userId),
+      isOwner: isOwner,
+      isParticipant: isParticipant,
     });
   } catch (err) {
     next(err);
@@ -132,7 +203,12 @@ router.post("/:id/tasks", async function (req, res, next) {
   try {
     const project = await Project.findById(req.params.id);
 
-    if (!project.owner.equals(req.session.userId)) {
+    const isOwner = project.owner.equals(req.session.userId);
+    const isParticipant = project.participants.some((p) =>
+      p.equals(req.session.userId)
+    );
+
+    if (!isOwner && !isParticipant) {
       return res.redirect("/projects/" + req.params.id);
     }
 
@@ -172,7 +248,12 @@ router.post("/:id/tasks/:taskId/delete", async function (req, res, next) {
   try {
     const project = await Project.findById(req.params.id);
 
-    if (!project.owner.equals(req.session.userId)) {
+    const isOwner = project.owner.equals(req.session.userId);
+    const isParticipant = project.participants.some((p) =>
+      p.equals(req.session.userId)
+    );
+
+    if (!isOwner && !isParticipant) {
       return res.redirect("/projects/" + req.params.id);
     }
 
@@ -202,6 +283,24 @@ router.post("/:id/delete", async function (req, res, next) {
     await Project.findByIdAndDelete(req.params.id);
 
     res.redirect("/projects");
+  } catch (err) {
+    next(err);
+  }
+});
+
+/* POST finish project */
+router.post("/:id/finish", async function (req, res, next) {
+  try {
+    const project = await Project.findById(req.params.id);
+
+    if (!project || !project.owner.equals(req.session.userId)) {
+      return res.redirect("/projects");
+    }
+
+    project.finished = true;
+    await project.save();
+
+    res.redirect("/projects/archive");
   } catch (err) {
     next(err);
   }

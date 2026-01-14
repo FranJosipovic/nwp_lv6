@@ -1,0 +1,68 @@
+<h1>Project Archive</h1>
+
+<h2>My Finished Projects (Owner)</h2>
+<% if (myFinishedProjects && myFinishedProjects.length > 0) { %>
+<div class="projects-list">
+  <% myFinishedProjects.forEach(function(project) { %>
+  <div class="project-card finished">
+    <h2><a href="/projects/<%= project._id %>"><%= project.title %></a></h2>
+    <p><%= project.description %></p>
+    <p><strong>Price:</strong> $<%= project.price %></p>
+    <p>
+      <strong>Start Date:</strong> <%= project.start_date.toLocaleDateString()
+      %>
+    </p>
+    <p>
+      <strong>End Date:</strong> <%= project.end_date.toLocaleDateString() %>
+    </p>
+    <p><strong>Participants:</strong> <%= project.participants.length %></p>
+    <p><strong>Tasks:</strong> <%= project.tasks.length %></p>
+    <span class="badge badge-finished">Finished</span>
+    <a href="/projects/<%= project._id %>" class="btn btn-small"
+      >View Details</a
+    >
+  </div>
+  <% }); %>
+</div>
+<% } else { %>
+<div class="no-projects">
+  <p>You don't have any finished projects yet.</p>
+</div>
+<% } %>
+
+<hr style="margin: 2rem 0" />
+
+<h2>Finished Projects I Participated In</h2>
+<% if (participatingFinishedProjects && participatingFinishedProjects.length >
+0) { %>
+<div class="projects-list">
+  <% participatingFinishedProjects.forEach(function(project) { %>
+  <div class="project-card finished">
+    <h2><a href="/projects/<%= project._id %>"><%= project.title %></a></h2>
+    <p><%= project.description %></p>
+    <p><strong>Price:</strong> $<%= project.price %></p>
+    <p>
+      <strong>Owner:</strong> <%= project.owner ? project.owner.name + ' ' +
+      project.owner.surname : 'N/A' %>
+    </p>
+    <p>
+      <strong>Start Date:</strong> <%= project.start_date.toLocaleDateString()
+      %>
+    </p>
+    <p>
+      <strong>End Date:</strong> <%= project.end_date.toLocaleDateString() %>
+    </p>
+    <p><strong>Participants:</strong> <%= project.participants.length %></p>
+    <p><strong>Tasks:</strong> <%= project.tasks.length %></p>
+    <span class="badge badge-finished">Finished</span>
+    <a href="/projects/<%= project._id %>" class="btn btn-small"
+      >View Details</a
+    >
+  </div>
+  <% }); %>
+</div>
+<% } else { %>
+<div class="no-projects">
+  <p>No finished projects you participated in.</p>
+</div>
+<% } %>

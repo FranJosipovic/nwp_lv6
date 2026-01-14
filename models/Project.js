@@ -44,6 +44,10 @@ const projectSchema = new mongoose.Schema({
       ref: "User",
     },
   ],
+  finished: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 module.exports = mongoose.model("Project", projectSchema);

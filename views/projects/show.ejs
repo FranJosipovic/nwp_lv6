@@ -26,7 +26,7 @@
       <% project.participants.forEach(function(participant) { %>
       <li>
         <%= participant.name %> <%= participant.surname %> (<%= participant.mail
-        %>) <% if (isOwner) { %>
+        %>) <% if (isOwner && !project.finished) { %>
         <form
           action="/projects/<%= project._id %>/participants/<%= participant._id %>/remove"
           method="POST"
@@ -40,7 +40,8 @@
     </ul>
     <% } else { %>
     <p>No participants yet.</p>
-    <% } %> <% if (isOwner && availableUsers.length > 0) { %>
+    <% } %> <% if (isOwner && !project.finished && availableUsers.length > 0) {
+    %>
     <form
       action="/projects/<%= project._id %>/participants"
       method="POST"
@@ -77,6 +78,7 @@
           >
           <% } %>
         </div>
+        <% if (!project.finished) { %>
         <div class="task-actions">
           <form
             action="/projects/<%= project._id %>/tasks/<%= task._id %>/toggle"
@@ -87,7 +89,7 @@
               <%= task.completed ? 'Mark Incomplete' : 'Mark Complete' %>
             </button>
           </form>
-          <% if (isOwner) { %>
+          <% if (isOwner || isParticipant) { %>
           <form
             action="/projects/<%= project._id %>/tasks/<%= task._id %>/delete"
             method="POST"
@@ -99,12 +101,13 @@
           </form>
           <% } %>
         </div>
+        <% } %>
       </li>
       <% }); %>
     </ul>
     <% } else { %>
     <p>No tasks yet.</p>
-    <% } %> <% if (isOwner) { %>
+    <% } %> <% if ((isOwner || isParticipant) && !project.finished) { %>
     <h3>Add New Task</h3>
     <form
       action="/projects/<%= project._id %>/tasks"
@@ -128,6 +131,9 @@
         <label for="assignedTo">Assign To:</label>
         <select name="assignedTo">
           <option value="">Unassigned</option>
+          <option value="<%= project.owner._id %>">
+            <%= project.owner.name %> <%= project.owner.surname %> (Owner)
+          </option>
           <% project.participants.forEach(function(participant) { %>
           <option value="<%= participant._id %>">
             <%= participant.name %> <%= participant.surname %>
@@ -143,7 +149,16 @@
 
 <div class="actions-bar">
   <a href="/projects" class="btn btn-secondary">Back to Projects</a>
-  <% if (isOwner) { %>
+  <% if (isOwner && !project.finished) { %>
+  <form
+    action="/projects/<%= project._id %>/finish"
+    method="POST"
+    style="display: inline"
+    onsubmit="return confirm('Are you sure you want to finish this project? It will be moved to the archive.');"
+  >
+    <button type="submit" class="btn btn-success">Finish Project</button>
+  </form>
+  <% } %> <% if (isOwner) { %>
   <form
     action="/projects/<%= project._id %>/delete"
     method="POST"

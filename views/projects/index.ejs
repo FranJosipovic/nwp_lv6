@@ -1,8 +1,41 @@
 <h1>Projects</h1>
 
-<% if (projects && projects.length > 0) { %>
+<h2>My Projects (Owner)</h2>
+<% if (myProjects && myProjects.length > 0) { %>
 <div class="projects-list">
-  <% projects.forEach(function(project) { %>
+  <% myProjects.forEach(function(project) { %>
+  <div class="project-card">
+    <h2><a href="/projects/<%= project._id %>"><%= project.title %></a></h2>
+    <p><%= project.description %></p>
+    <p><strong>Price:</strong> $<%= project.price %></p>
+    <p>
+      <strong>Start Date:</strong> <%= project.start_date.toLocaleDateString()
+      %>
+    </p>
+    <p>
+      <strong>End Date:</strong> <%= project.end_date.toLocaleDateString() %>
+    </p>
+    <p><strong>Participants:</strong> <%= project.participants.length %></p>
+    <p><strong>Tasks:</strong> <%= project.tasks.length %></p>
+    <a href="/projects/<%= project._id %>" class="btn btn-small"
+      >View Details</a
+    >
+  </div>
+  <% }); %>
+</div>
+<% } else { %>
+<div class="no-projects">
+  <p>You don't own any projects yet.</p>
+  <a href="/projects/new" class="btn">Create New Project</a>
+</div>
+<% } %>
+
+<hr style="margin: 2rem 0" />
+
+<h2>Projects I'm Participating In</h2>
+<% if (participatingProjects && participatingProjects.length > 0) { %>
+<div class="projects-list">
+  <% participatingProjects.forEach(function(project) { %>
   <div class="project-card">
     <h2><a href="/projects/<%= project._id %>"><%= project.title %></a></h2>
     <p><%= project.description %></p>
@@ -28,7 +61,6 @@
 </div>
 <% } else { %>
 <div class="no-projects">
-  <p>No projects found.</p>
-  <a href="/projects/new" class="btn">Create New Project</a>
+  <p>You're not participating in any projects yet.</p>
 </div>
 <% } %>
